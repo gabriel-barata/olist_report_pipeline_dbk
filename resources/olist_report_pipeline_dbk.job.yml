@@ -1,32 +1,46 @@
-# The main job for olist_report_pipeline_dbk.
-# This job runs olist_report_pipeline_dbk_pipeline on a schedule.
 resources:
   jobs:
-    olist_report_pipeline_dbk_job:
-      name: olist_report_pipeline_dbk_job
+    olist_report_pipeline:
+      name: olist_report_pipeline
 
-      trigger:
-        # Run this job every day, exactly one day from the last run; see https://docs.databricks.com/api/workspace/jobs/create#trigger
-        periodic:
-          interval: 1
-          unit: DAYS
+      # trigger:
+      #   periodic:
+      #     interval: 1
+      #     unit: DAYS
 
-      #email_notifications:
-      #  on_failure:
-      #    - your_email@example.com
+      email_notifications:
+       on_failure:
+         - gabriel.barata20@gmail.com
 
       tasks:
 
-        - task_key: refresh_pipeline
-          pipeline_task:
-            pipeline_id: ${resources.pipelines.olist_report_pipeline_dbk_pipeline.id}
+        - task_key: cnae_api_to_landing
+          notebook_task:
+            notebook_path: ../src/notebooks/landing/cnae_api_to_landing.ipynb
+            base_parameters:
+              catalog_name: ${var.catalog_name}
+              volume_name: ${var.volume_name}
 
-      job_clusters:
-        - job_cluster_key: job_cluster
-          new_cluster:
-            spark_version: 15.4.x-scala2.12
-            node_type_id: i3.xlarge
-            data_security_mode: SINGLE_USER
-            autoscale:
-                min_workers: 1
-                max_workers: 4
+      ##########################################################################################################################################
+      ##    Since I'm using Databricks Free Edition, its not possible to create a dedicated environment for this notebook task to run         ##
+      ##    so I've commented this step and just added manually the required dependencies to the notebook                                     ##
+      ##########################################################################################################################################
+
+      #     environment_key: serverless_env
+
+      # environments:
+      #   - environment_key: serverless_env
+      #     spec:
+      #       client: "1"
+      #       dependencies:
+      #         - requests
+
+        - task_key: olist_landing_to_bronze
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.olist_landing_to_raw.id}
+
+        - task_key: cnae_landing_to_raw
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.cnae_landing_to_raw.id}
+          depends_on:
+            - task_key: cnae_api_to_landing

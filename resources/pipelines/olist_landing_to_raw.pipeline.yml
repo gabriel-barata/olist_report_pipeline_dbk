@@ -1,0 +1,17 @@
+resources:
+  pipelines:
+    olist_landing_to_raw:
+      name: olist_landing_to_raw
+
+      catalog: ${var.catalog_name}
+      schema: raw
+
+      libraries:
+        - notebook:
+            path: ../../src/dlt_pipelines/raw/olist_landing_to_raw.ipynb
+
+      configuration:
+        bundle.sourcePath: ${workspace.file_path}/src
+
+      serverless: true
+      continuous: false
