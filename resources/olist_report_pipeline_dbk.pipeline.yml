@@ -1,0 +1,13 @@
+# The main pipeline for olist_report_pipeline_dbk
+resources:
+  pipelines:
+    olist_report_pipeline_dbk_pipeline:
+      name: olist_report_pipeline_dbk_pipeline
+      catalog: workspace
+      schema: olist_report_pipeline_dbk_${bundle.target}
+      libraries:
+        - notebook:
+            path: ../src/dlt_pipeline.ipynb
+
+      configuration:
+        bundle.sourcePath: ${workspace.file_path}/src
