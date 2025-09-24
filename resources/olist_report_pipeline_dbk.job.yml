@@ -35,7 +35,7 @@ resources:
       #       dependencies:
       #         - requests
 
-        - task_key: olist_landing_to_bronze
+        - task_key: olist_landing_to_raw
           pipeline_task:
             pipeline_id: ${resources.pipelines.olist_landing_to_raw.id}
 
@@ -44,3 +44,10 @@ resources:
             pipeline_id: ${resources.pipelines.cnae_landing_to_raw.id}
           depends_on:
             - task_key: cnae_api_to_landing
+
+        - task_key: olist_raw_to_curated
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.olist_raw_to_curated.id}
+          depends_on:
+            - task_key: cnae_api_to_landing
+            - task_key: olist_landing_to_raw

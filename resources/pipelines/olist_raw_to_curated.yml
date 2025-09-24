@@ -1,0 +1,17 @@
+resources:
+  pipelines:
+    olist_raw_to_curated:
+      name: olist_raw_to_curated
+
+      catalog: ${var.catalog_name}
+      schema: raw
+
+      libraries:
+        - notebook:
+            path: ../../src/dlt_pipelines/curated/olist_raw_to_curated.ipynb
+
+      configuration:
+        bundle.sourcePath: ${workspace.file_path}/src
+
+      serverless: true
+      continuous: false
