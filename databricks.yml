@@ -13,9 +13,17 @@ variables:
   volume_name:
     description: "The volume name for the CNAE data"
     default: cnae_classes
-  
+
+  service_principal_id:
+    description: "The ID of the service principal used to run the pipelines"
+    default: 0dab4f9a-aff0-47e8-b2f3-a2419a1f2a82
+
   catalog_name:
     description: "The catalog to be used given the environment"
+
+  pause_status:
+    description: "Pause status for the job schedule."
+    default: "PAUSED"
 
 targets:
   dev:
@@ -34,3 +42,4 @@ targets:
 
     variables:
       catalog_name: prod_catalog
+      pause_status: "UNPAUSED"

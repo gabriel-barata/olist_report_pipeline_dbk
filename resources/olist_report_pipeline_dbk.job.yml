@@ -3,22 +3,30 @@ resources:
     olist_report_pipeline:
       name: olist_report_pipeline
 
-      # trigger:
-      #   periodic:
-      #     interval: 1
-      #     unit: DAYS
+      tags:
+        Env: ${bundle.target}
+
+      run_as:
+        service_principal_name: ${var.service_principal_id}  # not really the name, but the id
+
+      schedule:
+        quartz_cron_expression: 0 0 10 ? * MON-FRI
+        timezone_id: America/Sao_Paulo
+        pause_status: ${var.pause_status}
 
       email_notifications:
        on_failure:
          - gabriel.barata20@gmail.com
 
-      tasks:
+      parameters:
+        - name: catalog_name
+          default: ${var.catalog_name}
 
+      tasks:
         - task_key: cnae_api_to_landing
           notebook_task:
             notebook_path: ../src/notebooks/landing/cnae_api_to_landing.ipynb
             base_parameters:
-              catalog_name: ${var.catalog_name}
               volume_name: ${var.volume_name}
 
       ##########################################################################################################################################
@@ -49,5 +57,5 @@ resources:
           pipeline_task:
             pipeline_id: ${resources.pipelines.olist_raw_to_curated.id}
           depends_on:
-            - task_key: cnae_api_to_landing
+            - task_key: cnae_landing_to_raw
             - task_key: olist_landing_to_raw

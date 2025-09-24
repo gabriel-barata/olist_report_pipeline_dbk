@@ -1,0 +1,26 @@
+name: Merge To Main Pipeline
+on:
+    push:
+        branches:
+            - main
+
+jobs:
+    deploy-bundle-prod:
+        runs-on: ubuntu-latest
+        steps:
+            - name: clone repo
+              uses: actions/checkout@v4
+
+            - name: setup python
+              uses: actions/setup-python@v5
+              with:
+                python-version: '3.11'
+
+            - name: install Databricks CLI
+              run: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+            
+            - name: deploy Databricks Bundle
+              env:
+                DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+                DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+              run: databricks bundle deploy --target prod
